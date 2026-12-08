@@ -628,13 +628,43 @@
       .btn-xl { width: 100%; min-height: 48px; font-size: 1rem; }
       .hide-xs { display: none; }
     }
-    @media (max-height: 680px) {
+    @media (max-height: 680px) and (max-width: 1023px) {
       .visual-stage { flex-basis: 46dvh; }
       .step-dock { flex-basis: 47dvh; }
       .lab { padding: 5px 8px 6px; gap: 6px; }
       .dock-head { padding: 7px 10px 6px; }
       .dock-body { padding: 8px 10px; gap: 7px; }
       .dock-foot { padding: 6px 10px; }
+    }
+    @media (min-width: 1024px) {
+      .hero-inner { max-width: min(1240px, 94vw); }
+      .lab {
+        max-width: none;
+        width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        padding: 10px 14px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(350px, 27vw, 430px);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 12px;
+      }
+      .top-bar { grid-column: 1 / -1; grid-row: 1; }
+      .visual-stage { grid-column: 1; grid-row: 2; height: 100%; flex: none; }
+      .step-dock { grid-column: 2; grid-row: 2; height: 100%; flex: none; }
+      .visual-panels { flex-direction: column; gap: 10px; }
+      #smithSheet { flex: 1.25 1 0; }
+      #lineSheet { flex: 1 1 0; }
+      .visual-panels > .sheet { padding: 12px 14px; }
+      .dock-head { padding: 12px 16px 10px; }
+      .dock-body { padding: 12px 16px; gap: 12px; }
+      .dock-foot { padding: 10px 14px; }
+      .preset-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1280px) {
+      .visual-panels { flex-direction: row; gap: 12px; }
+      #smithSheet { flex: 1.15 1 0; }
+      #lineSheet { flex: 1 1 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -858,8 +888,8 @@
                 <circle cx="32" cy="32" r="3.5" fill="#34c759"/>
               </svg>
               <div>
-                <b>המעגל הירוק — התנגדות מתואמת (<span class="mono">r = 1</span>)</b>
-                <p>כל נקודה על המעגל הירוק כבר שווה בהתנגדות לקו (<span class="mono">50Ω</span>). נשאר רק לבטל את התוספת של סליל או קבל (<span class="mono">jX</span>) כדי להגיע למרכז. בגלל זה הוא היעד הראשון כמעט בכל שיטת תיאום.</p>
+                <b>המעגל הירוק — מעגל היעד (<span class="mono">r = 1</span> או <span class="mono">g = 1</span>)</b>
+                <p>על המפה מודדים ביחס לעכבת הקו (<span class="mono">Z / Z₀</span>), ולכן המספר <b>1</b> משמעותו "שווה בדיוק לעכבת הקו". כל נקודה על המעגל הירוק כבר מתאימה לקו בחלק הממשי שלה (<span class="mono">r = 1</span> במצב <span class="mono">Z</span>, או <span class="mono">g = 1</span> במצב <span class="mono">Y</span>) — ונשאר רק לבטל את תוספת הסליל או הקבל כדי להגיע למרכז.</p>
               </div>
             </div>
             <div class="guide-item">
@@ -975,207 +1005,121 @@
         </div>
       </div>
       <div id="guideBody">
-        <!-- 0. FUNDAMENTALS -->
+        <!-- 0. FUNDAMENTALS (CLEAR, ZERO AMBIGUITY) -->
         <section id="guide-p0" role="tabpanel" class="guide-panel">
-          <p class="g-lead">דיאגרמת סמית' היא מישור מקדם ההחזרה <span class="m">\Gamma</span>, ועליו רשת של העכבה המנורמלת. כל פעולת תיאום היא תנועה על אחד ממעגלי הרשת.</p>
+          <p class="g-lead">כשמחברים אנטנה למשדר והיא לא מתאימה לקו, חלק מהאות חוזר אחורה כהד. <strong>כל נקודה על דיאגרמת סמית' מייצגת עכבה</strong> (איך העומס או הקו "מרגישים" לגל). <strong>המרחק של הנקודה מהמרכז מראה כמה אות חוזר אחורה</strong> — במרכז אין הד בכלל, ועל השפה החיצונית הכול חוזר.</p>
+          <div class="g-note"><b>למה רואים על המפה מספרים כמו <span class="m">0.5</span>, <span class="m">1</span>, <span class="m">2</span> ולא אוהמים?</b> כי המפה עובדת ב<strong>נרמול</strong> — מחלקים כל עכבה בעכבת הקו (<span class="m">\bar z = Z / Z_0</span>). לכן המספר <strong><span class="m">1</span></strong> לא אומר "1 אוהם", אלא <strong>"פי 1 מעכבת הקו"</strong> (שווה בדיוק ל-<span class="m">Z_0</span>). בזכות זה אותה מפה אחת עובדת לכל קו!</div>
           <div class="guide-sec">
-            <h4><span class="sec-n">0.1</span>המיפוי</h4>
-            <div class="eq">\bar z = \frac{Z}{Z_0} = r + jx \qquad \Gamma = \frac{\bar z - 1}{\bar z + 1} \qquad \bar z = \frac{1 + \Gamma}{1 - \Gamma}</div>
-            <p>כל עכבה פסיבית (<span class="m">r \ge 0</span>) נמצאת בתוך מעגל היחידה. קווים של <span class="m">r</span> קבוע ושל <span class="m">x</span> קבוע הופכים למעגלים:</p>
-            <div class="eq">\left|\,\Gamma - \frac{r}{1+r}\right| = \frac{1}{1+r} \qquad \left|\,\Gamma - \Big(1 + \frac{j}{x}\Big)\right| = \frac{1}{|x|}</div>
+            <h4><span class="sec-n">1</span>מה מסמל כל צבע על המפה?</h4>
+            <div class="g-tablewrap"><table class="g-table"><tbody>
+              <tr><td>● נקודה אדומה</td><td><strong>עכבת האנטנה (<span class="m">Z_L</span>)</strong> — המצב ההתחלתי בקצה הקו.</td></tr>
+              <tr><td>● נקודה כחולה</td><td><strong>עכבת הכניסה (<span class="m">Z_{\mathrm{in}}</span>)</strong> — מה שהמשדר "רואה" בתחילת הקו, אחרי כל מה שחיברנו. אותה אנחנו רוצים להביא למרכז.</td></tr>
+              <tr><td>⊕ המרכז הירוק</td><td><strong>תיאום מושלם (<span class="m">Z = Z_0</span>)</strong> — העכבה שהמשדר רואה שווה לעכבה האופיינית של הקו, לכן אין הד (0% החזרה) וכל ההספק מגיע לאנטנה.</td></tr>
+              <tr><td>○ המעגל הירוק (<span class="m">r=1</span> או <span class="m">g=1</span>)</td><td><strong>"תחנת הזהב":</strong> כל נקודה עליו כבר מתאימה לקו בחלק הממשי שלה (התנגדות <span class="m">r=1</span> בחיבור טורי, או מוליכות <span class="m">g=1</span> בחיבור מקבילי) — ונשאר רק לבטל תוספת של סליל או קבל.</td></tr>
+            </tbody></table></div>
           </div>
           <figure class="g-fig">
-            <svg viewBox="0 0 240 240" role="img" aria-label="דיאגרמת סמית' עם נקודות הקצר, הנתק והתיאום, ומסלול סיבוב לעבר המחולל">
+            <svg viewBox="0 0 240 240" role="img" aria-label="דיאגרמת סמית' עם עכבת האנטנה (אדומה), עכבת הכניסה למשדר (כחולה), והסיבוב לאורך הקו">
               <defs>
                 <clipPath id="gClip"><circle cx="120" cy="120" r="100"/></clipPath>
                 <marker id="gArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#ff9500"/></marker>
               </defs>
-              <g clip-path="url(#gClip)" fill="none" stroke-width="1">
-                <circle cx="153.3" cy="120" r="66.7" stroke="rgba(29,29,31,.15)"/>
-                <circle cx="186.7" cy="120" r="33.3" stroke="rgba(29,29,31,.15)"/>
-                <circle cx="170" cy="120" r="50" stroke="rgba(52,199,89,.85)" stroke-width="1.6"/>
-                <circle cx="220" cy="20" r="100" stroke="rgba(29,29,31,.12)"/>
-                <circle cx="220" cy="220" r="100" stroke="rgba(29,29,31,.12)"/>
-                <circle cx="220" cy="-80" r="200" stroke="rgba(29,29,31,.12)"/>
-                <circle cx="220" cy="320" r="200" stroke="rgba(29,29,31,.12)"/>
-                <circle cx="220" cy="70" r="50" stroke="rgba(29,29,31,.12)"/>
-                <circle cx="220" cy="170" r="50" stroke="rgba(29,29,31,.12)"/>
-                <line x1="20" y1="120" x2="220" y2="120" stroke="rgba(29,29,31,.3)"/>
-                <circle cx="120" cy="120" r="44.7" stroke="rgba(255,45,85,.55)" stroke-dasharray="4 4" stroke-width="1.2"/>
+              <g clip-path="url(#gClip)" fill="none" stroke="currentColor" stroke-width="1">
+                <circle cx="153.3" cy="120" r="66.7" opacity="0.18"/>
+                <circle cx="186.7" cy="120" r="33.3" opacity="0.18"/>
+                <circle cx="170" cy="120" r="50" stroke="#34c759" stroke-width="1.8" opacity="0.9"/>
+                <circle cx="220" cy="20" r="100" opacity="0.14"/>
+                <circle cx="220" cy="220" r="100" opacity="0.14"/>
+                <circle cx="220" cy="-80" r="200" opacity="0.14"/>
+                <circle cx="220" cy="320" r="200" opacity="0.14"/>
+                <circle cx="220" cy="70" r="50" opacity="0.14"/>
+                <circle cx="220" cy="170" r="50" opacity="0.14"/>
+                <line x1="20" y1="120" x2="220" y2="120" opacity="0.35"/>
+                <circle cx="120" cy="120" r="44.7" stroke="#ff2d55" stroke-dasharray="4 4" stroke-width="1.3" opacity="0.65"/>
               </g>
-              <circle cx="120" cy="120" r="100" fill="none" stroke="rgba(29,29,31,.7)" stroke-width="1.2"/>
-              <path d="M140 80 A44.7 44.7 0 0 1 164.7 120" fill="none" stroke="#ff9500" stroke-width="2.2" marker-end="url(#gArr)"/>
-              <circle cx="140" cy="80" r="4" fill="#ff2d55"/>
-              <circle cx="164.7" cy="120" r="3" fill="#1d1d1f"/>
-              <path d="M114 120h12M120 114v12" stroke="#34c759" stroke-width="1.4"/>
-              <circle cx="20" cy="120" r="3" fill="#6e6e73"/>
-              <circle cx="220" cy="120" r="3" fill="#6e6e73"/>
-              <g font-family="Heebo, sans-serif" font-size="9.5" fill="#6e6e73" text-anchor="middle">
+              <circle cx="120" cy="120" r="100" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+              <path d="M140 80 A44.7 44.7 0 0 1 164.7 120" fill="none" stroke="#ff9500" stroke-width="2.4" marker-end="url(#gArr)"/>
+              <circle cx="140" cy="80" r="4.8" fill="#ff2d55"/>
+              <circle cx="164.7" cy="120" r="4.5" fill="#0071e3"/>
+              <path d="M114 120h12M120 114v12" stroke="#34c759" stroke-width="1.8"/>
+              <circle cx="20" cy="120" r="3" fill="#86868b"/>
+              <circle cx="220" cy="120" r="3" fill="#86868b"/>
+              <g font-family="Heebo, sans-serif" font-size="9.5" fill="#86868b" text-anchor="middle">
                 <text x="34" y="137">קצר</text><text x="206" y="137">נתק</text>
-                <text x="120" y="12">x &gt; 0 · השראי</text><text x="120" y="236">x &lt; 0 · קיבולי</text>
-                <text x="120" y="141" fill="#1e8e3e">תיאום</text>
-                <text x="196" y="99" fill="#ff9500">לעבר</text><text x="196" y="110" fill="#ff9500">המחולל</text>
+                <text x="120" y="12">למעלה · סליל (+jX)</text><text x="120" y="236">למטה · קבל (−jX)</text>
+                <text x="120" y="141" fill="#34c759" font-weight="700">מרכז (יעד)</text>
+                <text x="196" y="96" fill="#ff9500" font-weight="700">אורך הקו</text>
               </g>
-              <g font-family="JetBrains Mono, monospace" font-size="9" fill="#ff2d55"><text x="128" y="72">z̄L</text></g>
+              <g font-family="Heebo, sans-serif" font-size="9" font-weight="700">
+                <text x="120" y="71" fill="#ff2d55">אנטנה (Z_L)</text>
+                <text x="158" y="136" fill="#0a84ff">משדר (Z_in)</text>
+              </g>
             </svg>
-            <figcaption><b>איור 1.</b> העומס <span class="m">\bar z_L = 1 + j1</span> (ורוד) על מעגל <span class="m">r = 1</span> (ירוק). מעבר לאורך הקו מסובב אותו על מעגל <span class="m">|\Gamma|</span> קבוע (מקווקו) עד הציר הממשי, שם <span class="m">r_{\max} = \mathrm{VSWR} \approx 2.62</span>.</figcaption>
+            <figcaption><b>דוגמה לקריאת המפה:</b> הנקודה <strong>האדומה</strong> היא עכבת האנטנה, והנקודה <strong>הכחולה</strong> היא העכבה שהמשדר רואה בכניסת הקו. הארכת הקו מסובבת את הנקודה הכחולה מהאדומה עם כיוון השעון — באותו מרחק מהמרכז (כלומר אחוז ההד לא משתנה).</figcaption>
           </figure>
           <div class="guide-sec">
-            <h4><span class="sec-n">0.2</span>קריאת הדיאגרמה</h4>
-            <div class="g-tablewrap"><table class="g-table"><tbody>
-              <tr><td>מרכז</td><td><span class="m">\Gamma = 0</span>, תיאום מלא. היעד בכל משימה.</td></tr>
-              <tr><td>היקף</td><td><span class="m">|\Gamma| = 1</span>: ריאקטנס טהור (קצר, נתק, גדם).</td></tr>
-              <tr><td>ציר ממשי</td><td>קצר משמאל, נתק מימין.</td></tr>
-              <tr><td>חצי עליון / תחתון</td><td>השראי (<span class="m">x > 0</span>) / קיבולי (<span class="m">x &lt; 0</span>).</td></tr>
-              <tr><td>מרחק מהמרכז</td><td><span class="m">|\Gamma|</span>, ממנו <span class="m">\mathrm{VSWR} = \frac{1+|\Gamma|}{1-|\Gamma|}</span>.</td></tr>
-              <tr><td>חיתוך עם הציר</td><td><span class="m">r_{\max} = \mathrm{VSWR}</span> מימין, <span class="m">r_{\min} = 1/\mathrm{VSWR}</span> משמאל.</td></tr>
-            </tbody></table></div>
-          </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">0.3</span>תנועה לאורך קו</h4>
-            <div class="eq">\Gamma(l) = \Gamma_L\, e^{-j2\beta l}, \qquad \beta = \frac{2\pi}{\lambda}</div>
-            <p>הגודל נשמר, ולכן זהו <strong>סיבוב על מעגל <span class="m">|\Gamma|</span> קבוע</strong>: עם כיוון השעון לעבר המחולל, ונגדו לעבר העומס. סיבוב מלא מתאים ל-<span class="m">\lambda/2</span> (סקאלת WTG), ולכן קטע של <span class="m">\lambda/4</span> הופך את <span class="m">\bar z</span> ל-<span class="m">1/\bar z</span>.</p>
-          </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">0.4</span>מישור האדמיטנס</h4>
-            <div class="eq">\bar y = \frac{1}{\bar z} = g + jb \quad\Longrightarrow\quad \Gamma_Y = -\Gamma_Z</div>
-            <p>מעבר ל-<span class="m">\bar y</span> הוא שיקוף דרך המרכז. כפתור <span class="m">Z \leftrightarrow Y</span> מסובב את הרשת כך ש-<span class="m">g</span> ו-<span class="m">b</span> נקראים ישירות. בתצוגה זו הקצר בקצה הימני.</p>
-          </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">0.5</span>מה כל רכיב עושה לנקודה</h4>
-            <div class="g-tablewrap"><table class="g-table">
-              <thead><tr><th>רכיב</th><th>מישור</th><th>מסלול</th></tr></thead>
-              <tbody>
-                <tr><td>קטע קו</td><td><span class="m">Z / Y</span></td><td>סיבוב על <span class="m">|\Gamma|</span> קבוע</td></tr>
-                <tr><td>רכיב טורי</td><td><span class="m">Z</span></td><td>על מעגל <span class="m">r</span> קבוע. סליל עם כיוון השעון, קבל נגדו</td></tr>
-                <tr><td>רכיב מקבילי</td><td><span class="m">Y</span></td><td>על מעגל <span class="m">g</span> קבוע. קבל עם כיוון השעון, סליל נגדו</td></tr>
-                <tr><td>גדם במקביל</td><td><span class="m">Y</span></td><td><span class="m">\bar b = -\cot\beta l</span> (מקוצר), <span class="m">\bar b = \tan\beta l</span> (פתוח)</td></tr>
-                <tr><td>קו עם הפסדים</td><td><span class="m">Z / Y</span></td><td>ספירלה פנימה, <span class="m">|\Gamma|</span> קטן פי <span class="m">e^{-2\alpha l}</span></td></tr>
-              </tbody>
-            </table></div>
-          </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">0.6</span>שיטת עבודה</h4>
-            <ol class="g-steps">
-              <li><span><strong>נרמול</strong> ל-<span class="m">Z_0</span> של הקו שאליו מחובר העומס.</span></li>
-              <li><span><strong>בחירת מישור:</strong> <span class="m">Z</span> לרכיב טורי, <span class="m">Y</span> לרכיב מקבילי.</span></li>
-              <li><span><strong>הגעה למעגל היעד:</strong> <span class="m">r = 1</span> אם הרכיב האחרון טורי, <span class="m">g = 1</span> אם הוא מקבילי.</span></li>
-              <li><span><strong>ביטול החלק הדמיוני</strong> בתנועה על מעגל היעד אל המרכז.</span></li>
-              <li><span><strong>בחירה בין פתרונות:</strong> לרוב יש שניים. המסלול הקצר יותר על הדיאגרמה נותן רוחב סרט גדול יותר (בדיקה בגרף <span class="m">|\Gamma_{\mathrm{in}}(f)|</span>).</span></li>
-            </ol>
+            <h4><span class="sec-n">2</span>אז למה בכלל משנים את אורך הקו?</h4>
+            <p>אורך הקו לבדו לא מקרב את הנקודה הכחולה (מה שהמשדר רואה) אל המרכז — כל <span class="m">0.5\lambda</span> היא פשוט עושה הקפה מלאה וחוזרת אל האנטנה האדומה.</p>
+            <div class="g-note"><b>הטריק של תיאום עכבות:</b> משתמשים באורך הקו כדי לסובב את העכבה אל <strong>המעגל הירוק (<span class="m">r=1</span> או <span class="m">g=1</span>)</strong> או אל <strong>הקו האמצעי</strong> — ומשם רכיב אחד נוסף (שנאי, גדם, סליל או קבל) מכניס את הנקודה הכחולה ישר אל המרכז!</div>
           </div>
         </section>
 
         <!-- 1. QUARTER-WAVE -->
         <section id="guide-p1" role="tabpanel" class="guide-panel" hidden>
-          <div><div class="eyebrow">משימה 1</div><h3 class="g-chapter">שנאי רבע גל לעומס מרוכב</h3></div>
+          <div><div class="eyebrow">אתגר 1</div><h3 class="g-chapter">שנאי רבע גל</h3></div>
+          <p class="g-lead">שנאי רבע גל יודע לקחת <strong>התנגדות רגילה</strong> (על הקו האמצעי) ולהביא את העכבה שהמשדר רואה (<strong>הנקודה הכחולה</strong>) ישר למרכז — אבל הוא לא עובד כל עוד יש תוספת של סליל או קבל.</p>
           <div class="guide-sec">
-            <h4><span class="sec-n">1.1</span>העיקרון</h4>
-            <div class="eq">Z_{\mathrm{in}} = \frac{Z_{02}^{\,2}}{Z_L}</div>
-            <p>השנאי מתאם רק עומס ממשי. לכן קודם מזיזים את העומס המרוכב לציר הממשי בעזרת קטע קו.</p>
-          </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">1.2</span>על הדיאגרמה</h4>
+            <h4><span class="sec-n">איך פותרים ב-2 צעדים</span></h4>
             <ol class="g-steps">
-              <li><span><strong>נרמול לקו 3:</strong> <span class="m">\bar z_L = \frac{50 + j25}{25} = 2 + j1</span>, <span class="m">\mathrm{VSWR} \approx 2.62</span>.</span></li>
-              <li><span><strong><span class="m">l_3</span> (כתום):</strong> סיבוב לעבר המחולל עד <span class="m">r_{\max}</span>. ב-<span class="m">l_3 \approx 0.037\lambda</span> מתקבל <span class="m">Z_{\mathrm{in}3} = Z_{03} \cdot \mathrm{VSWR} \approx 65.5\,\Omega</span>.</span></li>
-              <li><span><strong><span class="m">\lambda/4</span> (כחול):</strong> חצי סיבוב שמביא את הנקודה למרכז כאשר</span></li>
+              <li><span><strong>מסובבים עם קו 3 (<span class="m">l_3</span>, כתום):</strong> מזיזים את <strong>נקודת הביניים הכתומה</strong> (העכבה בסוף קו 3) עד שהיא נוגעת ב<strong>קו האמצעי</strong> — שם תוספת הסליל נעלמת ונשארת התנגדות רגילה.</span></li>
+              <li><span><strong>מכוונים את השנאי (<span class="m">Z_{02}</span>, כחול):</strong> משנים את עכבת השנאי כדי להחליק את <strong>הנקודה הכחולה</strong> (מה שהמשדר רואה) לאורך הקו האמצעי ישר אל <strong>המרכז</strong>.</span></li>
             </ol>
-            <div class="eq">Z_{02} = \sqrt{Z_{\mathrm{in}3}\, Z_{01}} = \sqrt{65.5 \cdot 75} \approx 70.1\,\Omega</div>
+            <div class="eq">Z_{02} = \sqrt{Z_{\mathrm{in}3}\cdot Z_{01}}</div>
           </div>
-          <div class="g-note"><b>למה המעגל המקווקו לא ממורכז?</b> הדיאגרמה מנורמלת ל-<span class="m">Z_{01} = 75\,\Omega</span>, אבל הסיבוב מתרחש על קו של <span class="m">25\,\Omega</span>. בכל מעבר בין קווים מנרמלים מחדש.</div>
-          <div class="g-note"><b>פתרון חלופי:</b> עוד <span class="m">\lambda/4</span> עד <span class="m">r_{\min}</span> נותן <span class="m">Z_{\mathrm{in}3} \approx 9.55\,\Omega</span> ו-<span class="m">Z_{02} \approx 26.8\,\Omega</span>.</div>
-          <button type="button" data-goto-mission="1" class="btn btn-primary g-goto">למשימה 1 ←</button>
+          <div class="g-note"><b>טיפ:</b> המעגל המקווקו לא ממורכז כאן כי קו 3 הוא של <span class="m">25\,\Omega</span> והמפה מנורמלת לקו ההזנה (<span class="m">75\,\Omega</span>) — פשוט עקבו אחרי הנקודה הכתומה עד הקו האמצעי.</div>
         </section>
 
         <!-- 2. SINGLE STUB -->
         <section id="guide-p2" role="tabpanel" class="guide-panel" hidden>
-          <div><div class="eyebrow">משימה 2</div><h3 class="g-chapter">גדם יחיד במקביל</h3></div>
+          <div><div class="eyebrow">אתגר 2</div><h3 class="g-chapter">גדם יחיד (Stub)</h3></div>
+          <p class="g-lead"><strong>גדם</strong> הוא קטע קו קצר שמחובר מהצד. הוא יודע לבטל רק תוספת של סליל או קבל — לא לשנות התנגדות. לכן קודם מביאים את עכבת הביניים אל המעגל הירוק, ורק אז הגדם מנקה את השאר.</p>
           <div class="guide-sec">
-            <h4><span class="sec-n">2.1</span>העיקרון</h4>
-            <p>גדם במקביל משנה רק את <span class="m">b</span>. לכן בנקודת החיבור צריך להתקיים <span class="m">\bar y(d) = 1 + jb</span>, והגדם מבטל את <span class="m">jb</span>.</p>
-          </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">2.2</span>על הדיאגרמה</h4>
+            <h4><span class="sec-n">איך פותרים ב-2 צעדים</span></h4>
             <ol class="g-steps">
-              <li><span><strong>מעבר ל-<span class="m">Y</span>:</strong> <span class="m">\bar z_L = 1.2 - j1.6 \;\Rightarrow\; \bar y_L = 0.3 + j0.4</span>.</span></li>
-              <li><span><strong><span class="m">d</span> (כתום):</strong> סיבוב לעבר המחולל עד מעגל <span class="m">g = 1</span>: <span class="m">d \approx 0.110\lambda</span>, <span class="m">\bar y = 1 + j1.47</span>.</span></li>
-              <li><span><strong><span class="m">l</span> (כחול):</strong> גדם מקוצר שנותן <span class="m">-j1.47</span>:</span></li>
+              <li><span><strong>בוחרים מרחק מהעומס (<span class="m">d</span>, כתום):</strong> מסובבים את <strong>נקודת הביניים הכתומה</strong> (העכבה בנקודת החיבור של הגדם) עד שהיא נוגעת ב<strong>מעגל הירוק (<span class="m">g=1</span>)</strong> — שם החלק הממשי כבר שווה לקו.</span></li>
+              <li><span><strong>מכוונים את אורך הגדם (<span class="m">l</span>, כחול):</strong> אורך הגדם מבטל את התוספת ומחליק את <strong>הנקודה הכחולה</strong> (מה שהמשדר רואה) על המעגל הירוק ישר אל <strong>המרכז</strong>.</span></li>
             </ol>
-            <div class="eq">-\cot\beta l = -1.47 \quad\Longrightarrow\quad l \approx 0.095\lambda</div>
           </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">2.3</span>כל הפתרונות</h4>
-            <div class="g-tablewrap"><table class="g-table">
-              <thead><tr><th><span class="m">d</span></th><th>נדרש</th><th>מקוצר</th><th>פתוח</th></tr></thead>
-              <tbody>
-                <tr><td><span class="m">0.110\lambda</span></td><td><span class="m">-j1.47</span></td><td><span class="m">0.095\lambda</span></td><td><span class="m">0.345\lambda</span></td></tr>
-                <tr><td><span class="m">0.260\lambda</span></td><td><span class="m">+j1.47</span></td><td><span class="m">0.405\lambda</span></td><td><span class="m">0.155\lambda</span></td></tr>
-              </tbody>
-            </table></div>
-            <p>מעדיפים את הצירוף הקצר ביותר. גדם פתוח נוח במיקרוסטריפ, גדם מקוצר בקו קואקסיאלי.</p>
-          </div>
-          <button type="button" data-goto-mission="2" class="btn btn-primary g-goto">למשימה 2 ←</button>
+          <div class="g-note"><b>למה המפה מסתובבת למצב <span class="m">Y</span>?</b> כי כשמחברים רכיב מהצד (במקביל), קל יותר לחבר "מוליכויות" (<span class="m">Y = 1/Z</span>), שבמפה זה פשוט היפוך של <span class="m">180^\circ</span>.</div>
         </section>
 
         <!-- 3. DOUBLE STUB -->
         <section id="guide-p3" role="tabpanel" class="guide-panel" hidden>
-          <div><div class="eyebrow">משימה 3</div><h3 class="g-chapter">זוג גדמים והאזור האסור</h3></div>
+          <div><div class="eyebrow">אתגר 3</div><h3 class="g-chapter">זוג גדמים והאזור האסור</h3></div>
+          <p class="g-lead">לפעמים אי אפשר להזיז את מיקום הגדם על הקו — אז שמים <strong>שני גדמים</strong> במרחק קבוע <span class="m">d</span> זה מזה, ומכוונים רק את האורך שלהם (<span class="m">l_1</span> ו-<span class="m">l_2</span>).</p>
           <div class="guide-sec">
-            <h4><span class="sec-n">3.1</span>העיקרון</h4>
-            <p>המרחק <span class="m">d</span> בין הגדמים קבוע, ומכווננים רק את <span class="m">l_1</span> ו-<span class="m">l_2</span>. לפני גדם 2 הנקודה חייבת להיות על <span class="m">g = 1</span>.</p>
-          </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">3.2</span>על הדיאגרמה</h4>
+            <h4><span class="sec-n">איך פותרים ב-3 צעדים</span></h4>
             <ol class="g-steps">
-              <li><span><strong>מסובבים את היעד:</strong> מעגל <span class="m">g = 1</span> מסובב ב-<span class="m">2\beta d</span> לעבר העומס (<span class="m">90^\circ</span> עבור <span class="m">d = \lambda/8</span>). זה המעגל הירוק המקווקו.</span></li>
-              <li><span><strong>גדם 1 (סגול):</strong> על מעגל <span class="m">g_L</span> קבוע עד המעגל המסובב.</span></li>
-              <li><span><strong><span class="m">d</span> (כתום):</strong> הסיבוב מחזיר את הנקודה ל-<span class="m">g = 1</span>.</span></li>
-              <li><span><strong>גדם 2 (כחול):</strong> מבטל את <span class="m">b</span> הנותר.</span></li>
+              <li><span><strong>גדם 1 (<span class="m">l_1</span>, סגול):</strong> מזיז את קצה <strong>הקשת הסגולה</strong> (העכבה מיד אחרי גדם 1) עד שהיא נוגעת ב<strong>מעגל הירוק המקווקו</strong>.</span></li>
+              <li><span><strong>הקו בין הגדמים (<span class="m">d</span>, כתום):</strong> מסובב את <strong>הנקודה הכתומה</strong> אוטומטית מהמעגל המקווקו אל <strong>המעגל הירוק</strong>.</span></li>
+              <li><span><strong>גדם 2 (<span class="m">l_2</span>, כחול):</strong> מחליק את <strong>הנקודה הכחולה</strong> (מה שהמשדר רואה) על המעגל הירוק אל <strong>המרכז</strong>.</span></li>
             </ol>
-            <div class="g-tablewrap"><table class="g-table">
-              <thead><tr><th>פתרון</th><th><span class="m">l_1</span></th><th><span class="m">l_2</span></th><th>רוחב סרט</th></tr></thead>
-              <tbody>
-                <tr><td>A</td><td><span class="m">0.232\lambda</span></td><td><span class="m">0.100\lambda</span></td><td>רחב (גדמים קצרים)</td></tr>
-                <tr><td>B</td><td><span class="m">0.396\lambda</span></td><td><span class="m">0.454\lambda</span></td><td>צר (גדמים ארוכים)</td></tr>
-              </tbody>
-            </table></div>
           </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">3.3</span>האזור האסור</h4>
-            <p>מעגל <span class="m">g_L</span> חותך את המעגל המסובב רק אם</p>
-            <div class="eq">g_L \le \frac{1}{\sin^2 \beta d} \qquad \big(d = \lambda/8 \;\Rightarrow\; g_L \le 2\big)</div>
-            <p>העומס האסור נותן <span class="m">\bar y_L = 3 + j2</span>. הוא בתוך האזור האדום, ואין לו פתרון.</p>
-          </div>
-          <div class="g-note warn"><b>דרכי מוצא:</b> להקטין את <span class="m">d</span> (ב-<span class="m">0.08\lambda</span> הגבול הוא <span class="m">\approx 4.3</span>), להוסיף קטע קו לפני גדם 1, או לעבור לשלושה גדמים.</div>
-          <button type="button" data-goto-mission="3" class="btn btn-primary g-goto">למשימה 3 ←</button>
+          <div class="g-note warn"><b>מהו האזור האדום ("האזור האסור")?</b> אם האנטנה (הנקודה האדומה) נופלת בתוך המעגל האדום, גדם 1 לא מצליח להגיע למעגל המקווקו ואין פתרון. <b>איך פותרים?</b> מקטינים את המרחק <span class="m">d</span> עד שהאזור האדום מצטמצם והאנטנה יוצאת ממנו!</div>
         </section>
 
         <!-- 4. L-NETWORK + LOSS -->
         <section id="guide-p4" role="tabpanel" class="guide-panel" hidden>
-          <div><div class="eyebrow">משימה 4</div><h3 class="g-chapter">רשת L וקו עם הפסדים</h3></div>
+          <div><div class="eyebrow">אתגר 4</div><h3 class="g-chapter">רשת L וקו עם הפסדים</h3></div>
+          <p class="g-lead">במקום קטעי קו ארוכים, משתמשים בשני רכיבים קטנים (סליל או קבל): אחד מחובר <strong>מהצד</strong> ואחד <strong>בטור</strong>.</p>
           <div class="guide-sec">
-            <h4><span class="sec-n">4.1</span>העיקרון</h4>
-            <p>שני רכיבים ריאקטיביים, מקבילי וטורי, הם שתי קשתות: על מעגל <span class="m">g</span> קבוע ואז על מעגל <span class="m">r</span> קבוע.</p>
-          </div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">4.2</span>על הדיאגרמה</h4>
+            <h4><span class="sec-n">איך פותרים ב-2 צעדים</span></h4>
             <ol class="g-steps">
-              <li><span><strong>נרמול:</strong> <span class="m">\bar z_L = 0.5 + j0.8 \;\Rightarrow\; \bar y_L \approx 0.56 - j0.90</span>.</span></li>
-              <li><span><strong><span class="m">b_p</span> (כתום):</strong> על <span class="m">g</span> קבוע עד מעגל <span class="m">r = 1</span>. עם <span class="m">b_p \approx +0.40</span> מתקבל <span class="m">\bar z \approx 1 + j0.88</span>.</span></li>
-              <li><span><strong><span class="m">x_s</span> (כחול):</strong> על <span class="m">r = 1</span> אל המרכז, <span class="m">x_s \approx -0.88</span>.</span></li>
+              <li><span><strong>רכיב מהצד (<span class="m">b_p</span>, כתום):</strong> מזיז את <strong>נקודת הביניים הכתומה</strong> עד שהיא נוגעת ב<strong>מעגל הירוק (<span class="m">r=1</span>)</strong>.</span></li>
+              <li><span><strong>רכיב בטור (<span class="m">x_s</span>, כחול):</strong> מחליק את <strong>הנקודה הכחולה</strong> (מה שהמשדר רואה) לאורך המעגל הירוק ישר אל <strong>המרכז</strong>.</span></li>
             </ol>
-            <div class="eq">C_p = \frac{b_p}{\omega Z_0} \qquad C_s = \frac{1}{\omega\, |x_s|\, Z_0}</div>
-            <p>פתרון שני: <span class="m">b_p \approx +1.40</span> ו-<span class="m">x_s \approx +0.88</span> (סליל טורי).</p>
           </div>
-          <div class="g-note"><b>איזו טופולוגיה?</b> אם <span class="m">r_L > 1</span> (בתוך מעגל <span class="m">r = 1</span>), הרכיב ליד העומס חייב להיות מקבילי. אם <span class="m">g_L > 1</span>, הוא חייב להיות טורי. אפשר לגרור את העומס ולבדוק.</div>
-          <div class="guide-sec">
-            <h4><span class="sec-n">4.3</span>קו עם הפסדים</h4>
-            <div class="eq">\Gamma_{\mathrm{in}} = \Gamma_L\, e^{-2\alpha l}\, e^{-j2\beta l} \qquad \frac{P_L}{P_{\mathrm{inc}}} = \big(1 - |\Gamma_L|^2\big)\, e^{-2\alpha l}</div>
-            <p>הסיבוב הופך לספירלה פנימה. עם <span class="m">\alpha l = 0.45</span>: <span class="m">|\Gamma_{\mathrm{in}}| \approx 0.23</span>, אבל רק <span class="m">28\%</span> מההספק מגיע לעומס.</p>
-          </div>
-          <div class="g-note warn"><b>מלכודת:</b> <span class="m">\mathrm{VSWR}</span> נמוך בכניסה אינו מעיד על תיאום. הפסד מסווה החזרה, ולכן בודקים גם את "הספק לעומס".</div>
-          <button type="button" data-goto-mission="4" class="btn btn-primary g-goto">למשימה 4 ←</button>
+          <div class="g-note warn"><b>זהירות — מלכודת ההפסדים:</b> כשתפעילו "קו מפסיד", הנקודה הכחולה תסתלסל פנימה אל המרכז וייראה כאילו חוזר פחות הד. אבל אל תתבלבלו: האות לא מגיע לאנטנה — הוא פשוט <strong>נשרף כחום</strong> בתוך הקו!</div>
         </section>
       </div>
       <div class="guide-foot">
@@ -3083,7 +3027,7 @@
         { focus: 'center', rect: () => smithRect('center'), title: 'המטרה: המרכז (והנקודה האדומה)', body: 'הנקודה האדומה היא האנטנה (העומס ‹Z_L›). המרכז הירוק הוא היעד: כשהאנטנה נמצאת כאן, היא מתאימה לקו בדיוק ושום חלק מהאות לא חוזר אחורה.' },
         { focus: 'axis', rect: () => smithRect('axis'), title: 'הקו האמצעי: התנגדות רגילה', body: 'על הקו הזה יש רק התנגדות רגילה. שמאלה לגמרי: קצר (‹0Ω›). ימינה לגמרי: נתק (‹∞›).' },
         { focus: 'halves', rect: () => smithRect('disc'), title: 'למעלה ולמטה', body: 'מעל הקו: סליל (‹+jX›, "השראתי"). מתחת לקו: קבל (‹−jX›, "קיבולי").' },
-        { focus: 'green', rect: () => smithRect('disc'), title: 'המעגל הירוק: התנגדות מתואמת (‹r = 1›)', body: 'כל נקודה עליו כבר שווה בהתנגדות לקו (‹50Ω›). נשאר רק לבטל את תוספת הסליל או הקבל כדי להגיע למרכז.' },
+        { focus: 'green', rect: () => smithRect('disc'), title: 'המעגל הירוק: מעגל היעד (‹r = 1›)', body: 'על המפה מודדים ביחס לעכבת הקו (‹Z / Z₀›), ולכן ‹1› פירושו "שווה בדיוק לעכבת הקו". כל נקודה על המעגל הירוק כבר מתאימה לקו בהתנגדות — ונשאר רק לבטל סליל או קבל.' },
         { focus: 'circles', rect: () => smithRect('disc'), title: 'המעגלים השלמים: כמה התנגדות', body: 'כל מעגל שלם הוא ערך התנגדות אחד (‹r›). ככל שהמעגל קטן יותר וימני יותר — ההתנגדות גדולה יותר.' },
         { focus: 'arcs', rect: () => smithRect('disc'), title: 'הקשתות: כמה סליל או קבל', body: 'הקשתות מראות "היגב" (‹x›) — ההתנגדות הנוספת של סליל או קבל לשינויים בזרם.' }
       ],
